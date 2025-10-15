@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="container mt-5">
+    <h2 class="mb-4">Add Event for {{ college.name }}</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="title" class="form-label">Event Title</label>
+        {{ form.title }}
+      </div>
+      <div class="mb-3">
+        <label for="date" class="form-label">Event Date</label>
+        {{ form.date }}
+      </div>
+      <div class="mb-3">
+        <label for="time" class="form-label">Event Time</label>
+        {{ form.time }}
+      </div>
+      <div class="mb-3">
+        <label for="venue" class="form-label">Event Venue</label>
+        {{ form.venue }}
+      </div>
+      <div class="mb-3">
+        <label for="description" class="form-label">Event Description</label>
+        {{ form.description }}
+      </div>
+      <button type="submit" class="btn btn-primary">Add Event</button>
+    </form>
+  </div>
+{% endblock %}

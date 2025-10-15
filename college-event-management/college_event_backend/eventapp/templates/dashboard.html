@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard – EventHub</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f0f4f8;
+      --nav-bg: #0056b3;
+      --card-bg: #ffffff;
+      --card-shadow: rgba(0, 0, 0, 0.1);
+      --btn-primary-bg: #28a745;
+      --btn-primary-hover: #218838;
+      --text-dark: #343a40;
+      --text-light: #fff;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-dark);
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .navbar {
+      background-color: var(--nav-bg) !important;
+    }
+    .navbar-brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .navbar-nav .nav-link {
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .navbar-nav .nav-link:hover {
+      color: var(--text-light) !important;
+    }
+
+    .dashboard-container {
+      margin: 3rem auto;
+      max-width: 1200px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: none;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px var(--card-shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 18px var(--card-shadow);
+    }
+    .card-body {
+      padding: 1.5rem;
+    }
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    .card-text {
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-info,
+    .btn-primary {
+      border-radius: 0.5rem;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      transition: background-color 0.2s, transform 0.2s;
+    }
+    .btn-info:hover {
+      background-color: #0b5ed7;
+      transform: translateY(-2px);
+    }
+
+    .btn-dashboard {
+      background-color: var(--btn-primary-bg);
+      border: none;
+      color: var(--text-light);
+      width: 100%;
+      padding: 0.75rem;
+      font-weight: 600;
+      border-radius: 0.5rem;
+      transition: background-color 0.2s, transform 0.2s;
+    }
+    .btn-dashboard:hover {
+      background-color: var(--btn-primary-hover);
+      transform: translateY(-2px);
+    }
+
+    .empty-message {
+      text-align: center;
+      font-size: 1.15rem;
+      color: #6c757d;
+      margin-top: 2rem;
+    }
+    .empty-message a.btn {
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark px-4">
+    <a class="navbar-brand text-light" href="{% url 'dashboard' %}">EventHub</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        {% if user.is_authenticated %}
+          {% if user.is_staff %}
+            <li class="nav-item"><a class="nav-link text-light" href="{% url 'admin_dashboard' %}">Admin Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link text-light" href="{% url 'admin_logout' %}">Logout</a></li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link text-light" href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link text-light" href="{% url 'logout' %}">Logout</a></li>
+          {% endif %}
+        {% else %}
+          <li class="nav-item"><a class="btn btn-outline-light me-2" href="{% url 'login' %}">Login</a></li>
+          <li class="nav-item"><a class="btn btn-light me-2" href="{% url 'register' %}">Register</a></li>
+          <li class="nav-item"><a class="btn btn-dark" href="{% url 'admin_login' %}">Admin</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Dashboard Content -->
+  <div class="container dashboard-container">
+    {% if user.username %}
+      <h2 class="mb-4">Welcome, {{ user.username }}!</h2>
+    {% endif %}
+
+    <h4 class="mb-3">Your Registered Events</h4>
+    <div class="row gy-4">
+      {% if registered_events %}
+        {% for event in registered_events %}
+          <div class="col-lg-4 col-md-6">
+            <div class="card h-100">
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">Registered: {{ event.title }}</h5>
+                <p class="card-text">You have registered for this event.</p>
+                <p class="card-text"><strong>Description:</strong> {{ event.description }}</p>
+                <p class="card-text"><strong>Date:</strong> {{ event.date }}</p>
+                <p class="card-text"><strong>Time:</strong> {{ event.time }}</p>
+                <p class="card-text"><strong>Venue:</strong> {{ event.venue }}</p>
+                <p class="card-text"><strong>College:</strong> {{ event.college.name }}</p>
+                <a href="{% url 'event_detail' event.id %}" class="btn btn-info mt-auto">View Details</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-message col-12">
+          <p>You haven’t registered for any events yet.</p>
+          <a href="{% url 'explore_colleges' %}" class="btn-dashboard">Browse Colleges & Events</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{% block content %}
+<div class="container mt-5">
+  <h3>Register a User for: {{ event.title }}</h3>
+
+  <form method="POST">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label for="userSelect" class="form-label">Select User</label>
+      <select name="user_id" id="userSelect" class="form-select" required>
+        <option value="" disabled selected>Choose user</option>
+        {% for user in users %}
+        <option value="{{ user.id }}">{{ user.username }} ({{ user.email }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-success">Register</button>
+  </form>
+</div>
+{% endblock %}
